@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Webpage - Quiz, Carousel & API</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f7fb;
+    color: #333;
+    padding: 20px;
+  }
+  h1, h2 {
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  /* Section Styling */
+  .section {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  /* Quiz */
+  .quiz-container {
+    max-width: 500px;
+    margin: auto;
+    text-align: center;
+  }
+  .quiz-question {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  .quiz-options button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #007bff;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .quiz-options button:hover {
+    background: #0056b3;
+  }
+  .quiz-score {
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  /* Carousel */
+  .carousel {
+    position: relative;
+    max-width: 500px;
+    margin: auto;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+  .carousel img {
+    width: 100%;
+    display: none;
+  }
+  .carousel img.active {
+    display: block;
+    animation: fadeIn 1s;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.5);
+    color: white;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .prev { left: 10px; }
+  .next { right: 10px; }
+
+  /* API */
+  .api-data {
+    text-align: center;
+    font-size: 18px;
+  }
+  .api-btn {
+    margin-top: 10px;
+    padding: 10px 15px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .api-btn:hover {
+    background: #1e7e34;
+  }
+
+  /* Media Queries */
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 22px;
+    }
+    .quiz-question {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 480px) {
+    body {
+      padding: 10px;
+    }
+    h1 {
+      font-size: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Responsive Webpage with Quiz, Carousel & API</h1>
+
+<!-- Quiz Section -->
+<div class="section quiz-container">
+  <h2>Interactive Quiz</h2>
+  <div id="quiz">
+    <div class="quiz-question" id="question"></div>
+    <div class="quiz-options" id="options"></div>
+    <div class="quiz-score" id="score"></div>
+  </div>
+</div>
+
+<!-- Carousel Section -->
+<div class="section">
+  <h2>Image Carousel</h2>
+  <div class="carousel">
+    <button class="carousel-btn prev">&#10094;</button>
+    <img src="https://picsum.photos/500/300?random=1" class="active">
+    <img src="https://picsum.photos/500/300?random=2">
+    <img src="https://picsum.photos/500/300?random=3">
+    <button class="carousel-btn next">&#10095;</button>
+  </div>
+</div>
+
+<!-- API Section -->
+<div class="section">
+  <h2>Random Joke API</h2>
+  <div class="api-data" id="joke">Click the button to fetch a joke!</div>
+  <div style="text-align:center;">
+    <button class="api-btn" onclick="fetchJoke()">Get Joke</button>
+  </div>
+</div>
+
+<script>
+/* ===== QUIZ ===== */
+const quizData = [
+  { question: "What is the capital of France?", options: ["Paris", "Rome", "London", "Berlin"], answer: "Paris" },
+  { question: "Which language runs in a web browser?", options: ["Java", "C", "Python", "JavaScript"], answer: "JavaScript" },
+  { question: "What does CSS stand for?", options: ["Central Style Sheets", "Cascading Style Sheets", "Cascading Simple Sheets", "Cars SUVs Sailboats"], answer: "Cascading Style Sheets" }
+];
+let currentQuiz = 0, score = 0;
+
+function loadQuiz() {
+  document.getElementById("question").textContent = quizData[currentQuiz].question;
+  const optionsContainer = document.getElementById("options");
+  optionsContainer.innerHTML = "";
+  quizData[currentQuiz].options.forEach(option => {
+    const btn = document.createElement("button");
+    btn.textContent = option;
+    btn.onclick = () => {
+      if (option === quizData[currentQuiz].answer) score++;
+      currentQuiz++;
+      if (currentQuiz < quizData.length) loadQuiz();
+      else document.getElementById("quiz").innerHTML = `<h3>You scored ${score}/${quizData.length}</h3>`;
+    };
+    optionsContainer.appendChild(btn);
+  });
+}
+loadQuiz();
+
+/* ===== CAROUSEL ===== */
+let carouselIndex = 0;
+const images = document.querySelectorAll(".carousel img");
+
+function showImage(index) {
+  images.forEach(img => img.classList.remove("active"));
+  images[index].classList.add("active");
+}
+document.querySelector(".prev").onclick = () => {
+  carouselIndex = (carouselIndex - 1 + images.length) % images.length;
+  showImage(carouselIndex);
+};
+document.querySelector(".next").onclick = () => {
+  carouselIndex = (carouselIndex + 1) % images.length;
+  showImage(carouselIndex);
+};
+setInterval(() => {
+  carouselIndex = (carouselIndex + 1) % images.length;
+  showImage(carouselIndex);
+}, 3000);
+
+/* ===== API FETCH ===== */
+function fetchJoke() {
+  fetch("https://official-joke-api.appspot.com/random_joke")
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("joke").textContent = `${data.setup} - ${data.punchline}`;
+    })
+    .catch(err => {
+      document.getElementById("joke").textContent = "Failed to fetch joke!";
+    });
+}
+</script>
+</body>
+</html>
